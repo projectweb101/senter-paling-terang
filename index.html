@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Senter Super Terang</title>
+  <!-- Tailwind CSS untuk visual premium -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons untuk estetika tombol senter -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Library QR Code Generator untuk membuat QR Code yang bisa di-scan beneran -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    /* Transisi halus untuk efek layar senter menyala */
+    .transition-all-custom {
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="bg-gray-950 text-white font-sans overflow-hidden transition-all-custom h-screen flex flex-col justify-between select-none" id="app-container">
+
+  <!-- Header Aplikasi -->
+  <header class="p-6 text-center z-10">
+    <h1 class="text-2xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-500 uppercase">
+      FlashLight Pro
+    </h1>
+    <p class="text-xs text-gray-500 mt-1" id="status-text">Senter siap digunakan</p>
+  </header>
+
+  <!-- Bagian Utama / Tombol Senter Tengah -->
+  <main class="flex-1 flex flex-col items-center justify-center relative px-6">
+    
+    <!-- Efek Cahaya Belakang Tombol (Glow) -->
+    <div id="glow-effect" class="absolute w-72 h-72 rounded-full bg-yellow-500/0 blur-3xl transition-all duration-700 pointer-events-none"></div>
+
+    <!-- Tombol Senter Utama -->
+    <button id="power-btn" class="relative z-10 w-44 h-44 rounded-full bg-gradient-to-b from-gray-800 to-gray-900 border-4 border-gray-750 shadow-2xl flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none">
+      <!-- Ring Indikator Status -->
+      <div id="btn-ring" class="absolute inset-2 rounded-full border-2 border-gray-700 transition-all duration-500"></div>
+      
+      <!-- Icon Power -->
+      <div id="power-icon" class="text-gray-500 transition-all duration-500">
+        <i data-lucide="power" class="w-20 h-20"></i>
+      </div>
+    </button>
+
+    <p class="text-sm text-gray-400 mt-8 font-medium tracking-wide" id="action-prompt">Sentuh untuk menyalakan</p>
+  </main>
+
+  <!-- Footer Info -->
+  <footer class="p-6 text-center text-[10px] text-gray-600 z-10">
+    v2.4.1 • © 2026 FlashLight Utility Corp.
+  </footer>
+
+  <!-- ================= POP-UP RANSOM / PRANK PAYWALL ================= -->
+  <div id="ransom-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-40 hidden flex-col items-center justify-center p-6 transition-all duration-300 opacity-0">
+    <div class="bg-gradient-to-b from-gray-900 to-red-950 border border-red-500/30 rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl relative">
+      
+      <!-- Icon Bahaya -->
+      <div class="mx-auto w-16 h-16 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center justify-center mb-6 text-red-500 animate-pulse">
+        <i data-lucide="shield-alert" class="w-10 h-10"></i>
+      </div>
+
+      <!-- Teks Prank -->
+      <h2 class="text-2xl font-black text-red-500 tracking-tight">SENTER TERKUNCI!</h2>
+      <p class="text-sm text-gray-300 mt-3 leading-relaxed">
+        Anda harus membayar biaya lisensi pemakaian senter sebesar <span class="font-bold text-yellow-400 text-lg">$100 (Rp 1.600.000,-)</span> untuk mematikan senter ini.
+      </p>
+      
+      <div class="my-6 p-3 bg-black/40 rounded-xl border border-gray-800">
+        <p class="text-xs text-red-400 font-mono animate-bounce">⚠️ PERINGATAN: Baterai HP Anda akan habis jika senter terus menyala!</p>
+      </div>
+
+      <!-- Tombol Bayar QRIS -->
+      <button id="qris-btn" class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-black font-extrabold py-4 px-6 rounded-2xl shadow-lg transition-all transform active:scale-95 flex items-center justify-center gap-3">
+        <i data-lucide="qr-code" class="w-5 h-5"></i>
+        BAYAR MENGGUNAKAN QRIS
+      </button>
+
+      <p class="text-[10px] text-gray-500 mt-4">ID Transaksi: FL-882194883-PRANK</p>
+    </div>
+  </div>
+
+  <!-- ================= POP-UP QRIS / RICKROLL QR ================= -->
+  <div id="qris-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 hidden flex-col items-center justify-center p-6 transition-all duration-300 opacity-0">
+    <div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center text-black shadow-2xl relative">
+      
+      <!-- Header QRIS -->
+      <div class="flex justify-between items-center mb-4 pb-2 border-b border-gray-200">
+        <span class="font-black text-sm text-blue-900 tracking-wider">QRIS</span>
+        <span class="text-[10px] text-gray-500">GPN - AJAL PAYMENT</span>
+      </div>
+
+      <p class="text-xs font-bold text-gray-700 mb-2">SCAN UNTUK MATIKAN SENTER</p>
+      <p class="text-lg font-black text-red-600 mb-4">Rp 1.600.000,00</p>
+
+      <!-- Tempat Penampung QR Code Hasil Generator -->
+      <div class="mx-auto w-48 h-48 bg-white p-2 rounded-xl flex items-center justify-center mb-4 border border-gray-300 shadow-inner relative">
+        <div id="qrcode-container" class="w-full h-full flex items-center justify-center"></div>
+        <!-- Logo Kecil di Tengah QR biar mirip QRIS asli -->
+        <div class="absolute w-10 h-10 bg-white border border-gray-300 rounded-lg flex items-center justify-center shadow-md" style="top: 50%; left: 50%; transform: translate(-50%, -50%);">
+          <span class="font-black text-[9px] text-blue-900">QRIS</span>
+        </div>
+      </div>
+
+      <p class="text-[9px] text-gray-500 italic">Mendukung GoPay, OVO, Dana, LinkAja, BCA, dll.</p>
+
+      <!-- Tombol Tutup QRIS -->
+      <button id="close-qris-btn" class="mt-5 w-full bg-gray-200 hover:bg-gray-300 text-gray-850 font-black py-3 rounded-2xl text-xs transition-all active:scale-95 shadow-md">
+        Kembali
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= TOMBOL RAHASIA UNTUK BYPASS / MATIKAN SENTER ================= -->
+  <!-- Letak: Sisi Kanan Layar sebesar 30% lebar dan 100% tinggi (Benar-benar transparan) -->
+  <button id="secret-bypass-btn" class="fixed right-0 top-0 w-[5%] h-[5%] bg-transparent cursor-default z-50 focus:outline-none" title="Secret bypass area"></button>
+
+  <script>
+    // Inisialisasi ikon Lucide
+    lucide.createIcons();
+
+    // Link YouTube Rick Astley - Never Gonna Give You Up (Official Video)
+    const rickrollUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+    // Generator QR Code menggunakan QRCode.js ke div penampung
+    const qrcodeContainer = document.getElementById("qrcode-container");
+    const qrGenerator = new QRCode(qrcodeContainer, {
+      text: rickrollUrl,
+      width: 170,
+      height: 170,
+      colorDark : "#0f172a", // Navy gelap
+      colorLight : "#ffffff",
+      correctLevel : QRCode.CorrectLevel.H // Toleransi kesalahan tinggi agar logo di tengah tidak merusak scanning
+    });
+
+    // Referensi elemen DOM lainnya
+    const appContainer = document.getElementById('app-container');
+    const powerBtn = document.getElementById('power-btn');
+    const btnRing = document.getElementById('btn-ring');
+    const powerIcon = document.getElementById('power-icon');
+    const statusText = document.getElementById('status-text');
+    const actionPrompt = document.getElementById('action-prompt');
+    const glowEffect = document.getElementById('glow-effect');
+
+    const ransomModal = document.getElementById('ransom-modal');
+    const qrisBtn = document.getElementById('qris-btn');
+    
+    const qrisModal = document.getElementById('qris-modal');
+    const closeQrisBtn = document.getElementById('close-qris-btn');
+    
+    const secretBypassBtn = document.getElementById('secret-bypass-btn');
+
+    // State aplikasi
+    let isFlashlightOn = false;
+    let isLocked = false;
+    let mediaStream = null;
+    let videoTrack = null;
+
+    // Fungsi membuat Beep Sound bawaan browser
+    function playTone(freq, type, duration) {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.type = type;
+        oscillator.frequency.value = freq;
+        gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.start();
+        setTimeout(() => {
+          oscillator.stop();
+          audioCtx.close();
+        }, duration);
+      } catch (e) {
+        console.log("Audio API tidak didukung");
+      }
+    }
+
+    // Fungsi menyalakan fisik senter HP menggunakan Camera API
+    async function togglePhysicalFlashlight(status) {
+      if (status) {
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { exact: "environment" } }
+          });
+          videoTrack = mediaStream.getVideoTracks()[0];
+          if (videoTrack && typeof videoTrack.applyConstraints === 'function') {
+            await videoTrack.applyConstraints({
+              advanced: [{ torch: true }]
+            });
+          }
+        } catch (err) {
+          console.warn("Fisik senter tidak dapat diakses. Simulasi layar digunakan.", err);
+        }
+      } else {
+        if (videoTrack) {
+          try {
+            await videoTrack.applyConstraints({ advanced: [{ torch: false }] });
+          } catch(e) {}
+          videoTrack.stop();
+          videoTrack = null;
+        }
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(track => track.stop());
+          mediaStream = null;
+        }
+      }
+    }
+
+    // Aksi menyalakan senter
+    function turnOn() {
+      isFlashlightOn = true;
+      playTone(600, 'sine', 150);
+
+      appContainer.classList.remove('bg-gray-950');
+      appContainer.classList.add('bg-white');
+      
+      powerBtn.classList.remove('from-gray-800', 'to-gray-900', 'border-gray-750');
+      powerBtn.classList.add('from-yellow-400', 'to-amber-500', 'border-yellow-300', 'shadow-yellow-400/50');
+      
+      btnRing.classList.remove('border-gray-700');
+      btnRing.classList.add('border-white', 'animate-ping');
+      
+      powerIcon.classList.remove('text-gray-500');
+      powerIcon.classList.add('text-white');
+
+      statusText.innerText = "SENTER MENYALA! (Mode Maksimum)";
+      statusText.classList.remove('text-gray-500');
+      statusText.classList.add('text-amber-600', 'font-bold');
+
+      actionPrompt.innerText = "Sentuh untuk mematikan";
+      actionPrompt.classList.remove('text-gray-400');
+      actionPrompt.classList.add('text-gray-800', 'font-black');
+
+      glowEffect.classList.remove('bg-yellow-500/0');
+      glowEffect.classList.add('bg-yellow-400/80', 'scale-150');
+
+      togglePhysicalFlashlight(true);
+    }
+
+    // Aksi mematikan senter secara penuh
+    function turnOff() {
+      isFlashlightOn = false;
+      isLocked = false;
+      
+      // Sembunyikan semua modal dan matikan animasi
+      ransomModal.classList.add('hidden');
+      ransomModal.classList.remove('flex', 'opacity-100');
+      qrisModal.classList.add('hidden');
+      qrisModal.classList.remove('flex', 'opacity-100');
+
+      appContainer.classList.remove('bg-white');
+      appContainer.classList.add('bg-gray-950');
+
+      powerBtn.classList.add('from-gray-800', 'to-gray-900', 'border-gray-750');
+      powerBtn.classList.remove('from-yellow-400', 'to-amber-500', 'border-yellow-300', 'shadow-yellow-400/50');
+
+      btnRing.classList.add('border-gray-700');
+      btnRing.classList.remove('border-white', 'animate-ping');
+
+      powerIcon.classList.add('text-gray-500');
+      powerIcon.classList.remove('text-white');
+
+      statusText.innerText = "Senter siap digunakan";
+      statusText.classList.remove('text-amber-600', 'font-bold');
+      statusText.classList.add('text-gray-500');
+
+      actionPrompt.innerText = "Sentuh untuk menyalakan";
+      actionPrompt.classList.remove('text-gray-800', 'font-black');
+      actionPrompt.classList.add('text-gray-400');
+
+      glowEffect.classList.add('bg-yellow-500/0');
+      glowEffect.classList.remove('bg-yellow-400/80', 'scale-150');
+
+      togglePhysicalFlashlight(false);
+      
+      playTone(880, 'sine', 100);
+      setTimeout(() => playTone(1200, 'sine', 200), 120);
+    }
+
+    // Pemicu tombol senter utama
+    powerBtn.addEventListener('click', () => {
+      if (!isFlashlightOn) {
+        turnOn();
+      } else {
+        triggerRansomPaywall();
+      }
+    });
+
+    // Pemicu Ransomware palsu
+    function triggerRansomPaywall() {
+      isLocked = true;
+      playTone(150, 'sawtooth', 400);
+
+      ransomModal.classList.remove('hidden');
+      ransomModal.classList.add('flex');
+      
+      setTimeout(() => {
+        ransomModal.classList.add('opacity-100');
+      }, 50);
+    }
+
+    // Buka pop-up QRIS (Sembunyikan Ransom Modal agar transisi bersih)
+    qrisBtn.addEventListener('click', () => {
+      playTone(440, 'sine', 80);
+      
+      // Sembunyikan Ransom Modal dulu
+      ransomModal.classList.remove('opacity-100');
+      setTimeout(() => {
+        ransomModal.classList.add('hidden');
+        ransomModal.classList.remove('flex');
+        
+        // Tampilkan QRIS Modal
+        qrisModal.classList.remove('hidden');
+        qrisModal.classList.add('flex');
+        setTimeout(() => {
+          qrisModal.classList.add('opacity-100');
+        }, 50);
+      }, 200);
+    });
+
+    // Tutup QRIS (Kembalikan ke Ransom Modal)
+    closeQrisBtn.addEventListener('click', () => {
+      playTone(330, 'sine', 80);
+      
+      // Sembunyikan QRIS Modal
+      qrisModal.classList.remove('opacity-100');
+      setTimeout(() => {
+        qrisModal.classList.add('hidden');
+        qrisModal.classList.remove('flex');
+        
+        // Tampilkan Ransom Modal lagi
+        ransomModal.classList.remove('hidden');
+        ransomModal.classList.add('flex');
+        setTimeout(() => {
+          ransomModal.classList.add('opacity-100');
+        }, 50);
+      }, 200);
+    });
+
+    // Tombol Bypass Rahasia (Sisi Kanan Layar - Lebar 30%)
+    secretBypassBtn.addEventListener('click', () => {
+      if (isFlashlightOn) {
+        turnOff();
+        console.log("Tombol bypass rahasia ditekan!");
+      }
+    });
+  </script>
+</body>
+</html>
